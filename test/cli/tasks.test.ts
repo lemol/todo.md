@@ -70,6 +70,17 @@ describe("todo add", () => {
   )
 
   effectTest(
+    "skips ids passed with --reserve when allocating",
+    Effect.gen(function* () {
+      expect((yield* todo("add", "Hold", "seven", "--quick", "--reserve", "7")).stdout).toContain(
+        "Added 08",
+      )
+      expect(yield* (yield* Disk).read("TODO.md")).toContain("- [ ] 08 - Hold seven\n")
+    }),
+    diskWith(acme),
+  )
+
+  effectTest(
     "lets an explicit flag override the part --quick would have decided",
     Effect.gen(function* () {
       const { root } = yield* Disk

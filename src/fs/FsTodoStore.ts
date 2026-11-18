@@ -236,7 +236,7 @@ const makeStore = (files: Files, parser: Parser, options: Options) =>
               Effect.gen(function* () {
                 const target = yield* resolve(snapshot.todo, where)
                 const task: Task = {
-                  id: nextId(snapshot.usedIds),
+                  id: nextId(snapshot.usedIds, where.reserved ?? []),
                   title: valid.title,
                   description: valid.description ?? "",
                   status: "open",

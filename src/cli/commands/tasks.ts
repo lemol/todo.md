@@ -65,6 +65,10 @@ export const add = Command.make(
     ),
     before: optional("before", "Place it before this task (same project only)"),
     after: optional("after", "Place it after this task (same project only)"),
+    reserve: repeated(
+      "reserve",
+      "Task id held outside this list that allocation must skip; repeat for several",
+    ),
   },
   Effect.fn(function* (flags) {
     if (Option.isSome(flags.group) && flags.noGroup) {
@@ -108,6 +112,7 @@ export const add = Command.make(
     const dependsOn = flags.dependsOn.map(refOf)
     const before = Option.map(flags.before, refOf)
     const after = Option.map(flags.after, refOf)
+    const reserved = flags.reserve.map((value) => refOf(value).id)
     // Its own file by default, so a long task does not swamp TODO.md (§2.9).
     const wantsFile = flags.file || !(flags.inline || flags.quick)
 
@@ -152,6 +157,7 @@ export const add = Command.make(
               "after",
               Option.map(after, (ref) => ref.id),
             ),
+            ...(reserved.length > 0 ? { reserved } : {}),
           },
         )
 

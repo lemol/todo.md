@@ -22,6 +22,11 @@ describe("IDs", () => {
     expect(nextId(["99999999999999999999"])).toBe("100000000000000000000")
   })
 
+  test("nextId skips reserved ids held outside the list", () => {
+    expect(nextId(["6"], ["7"])).toBe("8")
+    expect(nextId([], ["7"])).toBe("8")
+  })
+
   test("isId accepts only digits", () => {
     expect(isId("07")).toBe(true)
     expect(isId("PROJ-1")).toBe(false)

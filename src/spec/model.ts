@@ -91,6 +91,8 @@ export const Placement = Schema.Struct({
   group: Schema.optional(Label),
   before: Schema.optional(TaskId),
   after: Schema.optional(TaskId),
+  /** Ids held outside this list (e.g. on an epic branch) that allocation must skip. */
+  reserved: Schema.optional(Schema.Array(TaskId)),
 })
 export type Placement = typeof Placement.Type
 
