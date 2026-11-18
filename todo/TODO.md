@@ -25,6 +25,15 @@
   Fix: `add` (and `update`) must never write an item the parser cannot read back. Either escape or indent a description line that is a bare list marker, or put such a description in a task file, or refuse it with a ValidationError. Whatever is chosen, an id that is written must count in `usedIds`, so `nextId` never hands it out twice.
 
   Tests: add with the description `-`, and with `x\n-`; then `show` finds the task, its description round-trips (or the add is refused), and a second add takes the next id.
+- [ ] 76 - Default todo add reserves open epic task ids in nzila projects
+  #epics filed_by:01M7RA0Y6FE9S22JAM1T8ZEDZD
+  nzila:1411 needs `bun todo add` without `--reserve` to skip ids held on open epic branches when the list belongs to an nzila-registered project.
+
+  **What.** When the todo CLI resolves a project whose registry metadata marks it as nzila-managed (or reads `NZILA_HOME` and queries reserved ids the same way nzila's `openEpicTaskIds` does), plain `add` passes those ids as `placement.reserved` automatically. Keep explicit `--reserve` as override/addition.
+
+  **Tests.** In a scratch list with main at 06 and epic branch holding 07, `todo add 'After epic seven' --quick` allocates 08 without manual `--reserve 7`.
+
+  **Note.** Placement `reserved`, `nextId`, `--reserve` flag and Fs wiring landed in todo-md:33ceb43; this task is only the default path.
 
 
 
