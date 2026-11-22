@@ -34,6 +34,12 @@
   **Tests.** In a scratch list with main at 06 and epic branch holding 07, `todo add 'After epic seven' --quick` allocates 08 without manual `--reserve 7`.
 
   **Note.** Placement `reserved`, `nextId`, `--reserve` flag and Fs wiring landed in todo-md:33ceb43; this task is only the default path.
+- [ ] 77 - Skip foreign dependency resolution for done tasks and re-read only changed files in FsTodoStore
+  filed_by:01M81AKRWPW0MKEWZBTB64RF4B
+  Profiling nzila's task-list reads (nzila:1552) surfaced two costs in `@lemol/todo-md`:
+
+  1. `TodoService.board` (`src/core/TodoService.ts`) collects `foreignIdsOf([...inPriorityOrder(list), ...done])` and calls `resolver.satisfied(foreignIds)`, even though `viewOf` (`src/core/views.ts`) returns `{ state: "done", blockedBy: [] }` for every done task without inspecting `satisfiedIds`. On lists with historical cross-project dependencies in `done/`, this loads every foreign list ever referenced (e.g. reading `xonton`'s 522-file list with 0 open foreign deps loaded `nzila`'s 1,535-file list, `docs-md`, and `mionso`, adding ~2.5 s cold).
+  2. `FsTodoStore`'s `readSnapshot` (`src/fs/snapshot.ts`) re-reads all task files from disk whenever any single file's stat moves, instead of reusing the previously read text/parse for files whose individual stat did not change (~49 ms vs ~1 ms for 1,535 files on a 1-file edit).
 
 
 
