@@ -40,6 +40,13 @@
 
   1. `TodoService.board` (`src/core/TodoService.ts`) collects `foreignIdsOf([...inPriorityOrder(list), ...done])` and calls `resolver.satisfied(foreignIds)`, even though `viewOf` (`src/core/views.ts`) returns `{ state: "done", blockedBy: [] }` for every done task without inspecting `satisfiedIds`. On lists with historical cross-project dependencies in `done/`, this loads every foreign list ever referenced (e.g. reading `xonton`'s 522-file list with 0 open foreign deps loaded `nzila`'s 1,535-file list, `docs-md`, and `mionso`, adding ~2.5 s cold).
   2. `FsTodoStore`'s `readSnapshot` (`src/fs/snapshot.ts`) re-reads all task files from disk whenever any single file's stat moves, instead of reusing the previously read text/parse for files whose individual stat did not change (~49 ms vs ~1 ms for 1,535 files on a 1-file edit).
+- [ ] 78 - Resolve a task's foreign dependencies with one read per project
+  #defect filed_by:01M8W9H2G9SEP1MXP4Z92SN238
+  **Why.** `show` on a task whose `depends_on` names tasks in other registered projects resolves them through the hub's `DependencyResolver.resolve` (src/hub/dependencies.ts). `resolve` walks the ids one at a time and calls the other project's full `show` for each one, which reads that project's board again and resolves that task's own foreign dependencies in turn. Measured on a real workspace: one task with 62 foreign dependencies across two projects (42 and 20) took 1.1 s per `show`, against about 34 ms for a task in the same list with none, so about 18 ms per dependency. `satisfied` in the same file already groups the ids by project and answers them all from one `tasks()` read (its comment: a read per id was a stat pass over the whole list per dependency).
+
+  **What to build.** Make `resolve` group the ids by project and answer every id of a project from one read of it. Each answer keeps what it gives now: the title, and the state (`cancelled`, or the dependency's state in its own project's view, which a project-wide read gives without a `show` per id). Keep the cycle guard (`VisitedRef`) and the `unknown` answers for a missing project, a missing service and a missing task.
+
+  **Done when.** A test drives a `show` whose foreign dependencies sit in one other project and holds that the other project is read once, however many ids are asked of it, with each dependency's title and state as before. `show` on a task with dozens of foreign dependencies costs about one read of each project they name, not one `show` per dependency.
 
 
 
